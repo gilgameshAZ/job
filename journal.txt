@@ -1,3 +1,5 @@
 2026-12-09
-Jeton refusé, code 400 {"error_description":"Unknown/invalid scope(s)","error":"invalid_scope"}
+Jeton refusé, portée api_offresdemploiv2 o2dsoffre code 400 {"error_description":"Unknown/invalid scope(s)","error":"invalid_scope"}
+Jeton refusé, portée api_offresdemploiv2 code 400 {"error_description":"Unknown/invalid scope(s)","error":"invalid_scope"}
+Jeton refusé, portée o2dsoffre code 400 {"error_description":"Unknown/invalid scope(s)","error":"invalid_scope"}
 Aucune mise à jour : la page existante est conservée.
