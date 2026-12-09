@@ -1,0 +1,3 @@
+2026-12-09
+Jeton refusé, code 400 {"error_description":"Unknown/invalid scope(s)","error":"invalid_scope"}
+Aucune mise à jour : la page existante est conservée.
