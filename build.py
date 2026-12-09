@@ -59,6 +59,8 @@ def convertir(r, fam, cfg, auj):
     titre = (r.get("intitule") or "").strip()
     desc = (r.get("description") or "").strip()
     if not titre or not re.search(cfg["garder"], titre, re.I) or re.search(cfg["exclure"], titre, re.I): return None
+    if r.get("typeContrat") in cfg.get("contrats_exclus", []): return None
+    if cfg.get("exclure_tout") and re.search(cfg["exclure_tout"], titre + " " + desc, re.I): return None
     lieu = (r.get("lieuTravail") or {}).get("libelle") or ""
     dep = lieu[:2] if re.match(r"\d\d", lieu) else ""
     zone = cfg["zones"].get(dep, "")
@@ -72,6 +74,8 @@ def convertir(r, fam, cfg, auj):
         if re.search(regle["si"], cible, re.I):
             score += regle["pts"]
             if regle.get("dit"): (raisons if regle["pts"] > 0 else freins).append(regle["dit"])
+    part_var = bool(cfg.get("variable") and re.search(cfg["variable"], titre + " " + desc, re.I))
+    if part_var: score -= 12; freins.insert(0, "Part variable mentionnée dans l'annonce")
     contrat = r.get("typeContratLibelle") or r.get("typeContrat") or ""
     if r.get("typeContrat") == "CDI": score += 5
     exp = r.get("experienceLibelle") or ""
@@ -89,7 +93,7 @@ def convertir(r, fam, cfg, auj):
             "tt": "Complet" if (tele and zone == "tt") else "", "d": date_fr(cree) if cree else "", "ts": cree.isoformat()[:10] if cree else "",
             "score": max(20, min(92, score)), "plus": raisons[:3], "moins": freins[:3], "url": url if url.startswith("https://") else "",
             "src": "France Travail", "direct": True, "verif": "En ligne le " + date_fr(auj), "neuf": age <= 3, "lang": lang,
-            "desc": desc[:1800], "exp": exp}
+            "desc": desc[:1800], "exp": exp, "vr": part_var}
 
 def main():
     mdp = os.environ.get("MOT_DE_PASSE", "")
