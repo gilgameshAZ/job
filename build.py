@@ -31,13 +31,15 @@ def http(url, data=None, entetes=None):
             return 0, str(e)[:200]
 
 def jeton(ident, secret):
-    corps = urllib.parse.urlencode({"grant_type": "client_credentials", "client_id": ident, "client_secret": secret,
-                                    "scope": "api_offresdemploiv2 o2dsoffre"}).encode()
-    code, txt = http("https://entreprise.francetravail.fr/connexion/oauth2/access_token?realm=%2Fpartenaire", corps,
-                     {"Content-Type": "application/x-www-form-urlencoded"})
-    if code != 200:
-        note("Jeton refusé, code", code, txt[:200]); return None
-    return json.loads(txt).get("access_token")
+    for portee in ("api_offresdemploiv2 o2dsoffre", "api_offresdemploiv2", "o2dsoffre"):
+        corps = urllib.parse.urlencode({"grant_type": "client_credentials", "client_id": ident, "client_secret": secret,
+                                        "scope": portee}).encode()
+        code, txt = http("https://entreprise.francetravail.fr/connexion/oauth2/access_token?realm=%2Fpartenaire", corps,
+                         {"Content-Type": "application/x-www-form-urlencoded"})
+        if code == 200:
+            note("Jeton obtenu avec la portée :", portee); return json.loads(txt).get("access_token")
+        note("Jeton refusé, portée", portee, "code", code, txt[:160])
+    return None
 
 def chercher(tok, params):
     if os.environ.get("FT_FAUX"):
